@@ -4,9 +4,9 @@ import { setSceneTheme } from './main.js';
 
 // 可编辑内容集中在 gift-settings.json；不修改原手势识别或训练数据。
 const defaults = { letterTitle:'把一点星光，送给你', letterParagraphs:['愿你平安喜乐，愿每一天都有值得期待的小事。','这棵树、这些照片和音乐，是送给你的一点心意。圣诞快乐。'], signature:'送你一树星光 · 2026', defaultWish:'愿我们都平安喜乐，得偿所愿。' };
-let settings = defaults;
+let settings = defaults, settingsRevision=0;
 if(window.__XMAS_GIFT__)settings={...defaults,...window.__XMAS_GIFT__.settings};
-else fetch('./gift-settings.json').then(r=>{if(!r.ok)throw Error('settings');return r.json()}).then(s=>{settings={...defaults,...s};refreshLetter()}).catch(()=>{});
+else fetch('./gift-settings.json').then(r=>{if(!r.ok)throw Error('settings');return r.json()}).then(s=>{if(settingsRevision===0){settings={...defaults,...s};refreshLetter()}}).catch(()=>{});
 const shell = document.createElement('div');shell.className='extra-shell';shell.hidden=true;
 shell.innerHTML = `
 <canvas class="extra-effects" aria-hidden="true"></canvas>
@@ -110,14 +110,14 @@ function animateWish(text){
  text=formatNickname(text);
  wishText=text;wishStarted=performance.now();wishDots=[];wishNote.hidden=true;
  const mask=document.createElement('canvas');mask.width=Math.max(200,Math.min(1000,W*.7));
- const chars=Array.from(text),font=Math.max(28,Math.min(52,W*.032)),perLine=Math.max(6,Math.floor((mask.width-50)/font)),rows=[];
+ const chars=Array.from(text),font=Math.max(28,Math.min(52,W*.032)),perLine=Math.max(6,Math.floor((mask.width-50)/(font*1.12))),rows=[];
  for(let i=0;i<chars.length;i+=perLine)rows.push(chars.slice(i,i+perLine).join(''));
- const lineHeight=font*1.5;mask.height=Math.ceil(rows.length*lineHeight+40);
+ const lineHeight=font*1.65;mask.height=Math.ceil(rows.length*lineHeight+40);
  const c=mask.getContext('2d');if(!c||!wishCtx){showWish(text);return}
  c.font=`500 ${font}px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';
- rows.forEach((line,i)=>c.fillText(line,mask.width/2,20+lineHeight*(i+.5)));
+ rows.forEach((line,i)=>{const letters=Array.from(line),advance=font*1.12,start=mask.width/2-(letters.length-1)*advance/2;letters.forEach((char,j)=>c.fillText(char,start+j*advance,20+lineHeight*(i+.5)))});
  const pixels=c.getImageData(0,0,mask.width,mask.height).data,ox=(W-mask.width)/2,oy=(H-mask.height)/2;
- for(let y=0;y<mask.height;y+=2)for(let x=0;x<mask.width;x+=2)if(pixels[(y*mask.width+x)*4+3]>80)wishDots.push({sx:W/2+(Math.random()-.5)*W,sy:H/2+(Math.random()-.5)*H,tx:ox+x,ty:oy+y,dx:(Math.random()-.5)*90,dy:(Math.random()-.5)*90});
+ for(let y=0;y<mask.height;y+=2.7)for(let x=0;x<mask.width;x+=2.7)if(pixels[(Math.floor(y)*mask.width+Math.floor(x))*4+3]>80)wishDots.push({sx:W/2+(Math.random()-.5)*W,sy:H/2+(Math.random()-.5)*H,tx:ox+x+(Math.random()-.5)*.55,ty:oy+y+(Math.random()-.5)*.55,dx:(Math.random()-.5)*90,dy:(Math.random()-.5)*90});
  wishBackdrop.hidden=false;wishBackdrop.style.opacity='1';wishBackdrop.style.width=`${mask.width+60}px`;wishBackdrop.style.height=`${mask.height+50}px`;
  if(!wishDots.length){wishBackdrop.hidden=true;showWish(text)}
 }
@@ -166,7 +166,7 @@ function frame(time){
  if(wishDots.length&&wishCtx){
   const age=(time-wishStarted)/1000,arrive=Math.min(1,age/1.3),leave=Math.max(0,Math.min(1,(age-7.3)/1.2));
   const easing=arrive*arrive*(3-2*arrive);wishCtx.fillStyle='#ffe4ab';wishCtx.globalAlpha=1-leave;
-  for(const p of wishDots){const x=p.sx+(p.tx-p.sx)*easing+p.dx*leave,y=p.sy+(p.ty-p.sy)*easing+p.dy*leave;wishCtx.fillRect(x,y,1.8,1.8)}
+  for(const p of wishDots){const x=p.sx+(p.tx-p.sx)*easing+p.dx*leave,y=p.sy+(p.ty-p.sy)*easing+p.dy*leave;wishCtx.fillRect(x,y,1.55,1.55)}
   wishCtx.globalAlpha=1;wishBackdrop.style.opacity=String(1-leave);
   if(age>8.5){wishDots=[];wishBackdrop.hidden=true;showWish(wishText)}
  }
@@ -200,5 +200,12 @@ new MutationObserver(()=>{
 addEventListener('pagehide',()=>{bursts=[];rockets=[]});
 
 export function getGiftSettings(){return {settings:{...structuredClone(settings),defaultWish:readWish()||settings.defaultWish},theme:chosenTheme,snow:snowing};}
-bus.on('gift:settings',value=>{settings={...defaults,...value};refreshLetter();showWish(readWish()||settings.defaultWish)});
+bus.on('gift:settings',value=>{settingsRevision++;settings={...defaults,...value};refreshLetter();showWish(readWish()||settings.defaultWish)});
 bus.on('gift:preferences',value=>{if(['ice','gold','pink'].includes(value.theme)){chosenTheme=value.theme;setSceneTheme(chosenTheme);$('select').value=chosenTheme;}snowing=Boolean(value.snow);const button=$('[data-action="snow"]');button.textContent=`飘雪　${snowing?'开启':'关闭'}`;button.setAttribute('aria-pressed',String(snowing));});
+
+// 信封外观与就地编辑独立加载，不影响原手势循环。
+import('./letter-envelope.mjs').catch(error=>console.error('Letter envelope failed to load',error));
+
+// 许愿吊牌只作用于愿望弹窗。
+const wishStyle=document.createElement('link');wishStyle.rel='stylesheet';wishStyle.href=new URL('./wish-tag.css',import.meta.url).href;document.head.appendChild(wishStyle);
+wish.querySelector('h2').textContent='把愿望交给星光';wish.querySelector('label').textContent='写下心愿，挂在这一树星光里。';wish.querySelector('.extra-send').textContent='✧ 挂上我的愿望';

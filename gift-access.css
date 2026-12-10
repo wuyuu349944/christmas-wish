@@ -11,7 +11,7 @@ html.gift-locked #experience{visibility:hidden!important;pointer-events:none!imp
 .gift-gate [role=status]{min-height:44px;margin:12px 0 0;color:#e2bc89;font-size:12px;overflow-wrap:anywhere;}
 .gift-viewer #dedication-edit,.gift-viewer #dropzone,.gift-viewer #memory-text,.gift-viewer #memory-add-text,.gift-viewer .or-divider,.gift-viewer .memory-card__remove,.gift-viewer .memory-card__edit,.gift-viewer .gift-maker-launch{display:none!important;}
 .gift-lock-button{border:1px solid #a9905b44;border-radius:9px;background:transparent;color:#c3b58f;padding:7px 10px;cursor:pointer;font:11px sans-serif;}
-.gift-maker{box-sizing:border-box;width:min(760px,calc(100vw - 40px));max-height:88vh;overflow:auto;border:1px solid #c9ad6e66;border-radius:20px;background:#0a1e15;color:#f4e5c6;padding:26px;font:13px/1.8 "Microsoft YaHei",sans-serif;}
+.gift-maker{position:fixed;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;box-sizing:border-box;width:min(760px,calc(100vw - 40px));max-height:88vh;max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;border:1px solid #c9ad6e66;border-radius:20px;background:#0a1e15;color:#f4e5c6;padding:26px;font:13px/1.8 "Microsoft YaHei",sans-serif;}
 .gift-maker::backdrop{background:#000a;backdrop-filter:blur(8px);}
 .gift-maker h2{font-size:22px;margin:0 0 8px;}.gift-maker h3{font-size:14px;margin:24px 0 8px;color:#e5ca90;}
 .gift-maker input,.gift-maker textarea,.gift-maker select{box-sizing:border-box;width:100%;padding:9px;margin:5px 0 12px;border:1px solid #bdac7044;border-radius:8px;background:#03110b;color:#f7eddb;font:13px/1.6 sans-serif;}

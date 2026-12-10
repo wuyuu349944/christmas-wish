@@ -17,10 +17,13 @@
     "gift-zip.mjs",
     "hand_landmarker.task",
     "index.html",
+    "letter-envelope.css",
+    "letter-envelope.mjs",
     "main.js",
     "music.js",
     "photo-caption-data.mjs",
     "photo-caption-editor.mjs",
+    "public-assets.json",
     "recipient.mjs",
     "server.js",
     "start.bat",
@@ -34,6 +37,6 @@
     "vendor/three/OrbitControls.js",
     "vendor/three/RoomEnvironment.js",
     "vendor/three/three.module.js",
-    "public-assets.json"
+    "wish-tag.css"
   ]
 }

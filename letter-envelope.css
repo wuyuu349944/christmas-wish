@@ -1,0 +1,35 @@
+/* 仅作用于圣诞信弹窗，保留场景、To 卡片与惊喜菜单样式。 */
+#extra-letter.extra-dialog{position:fixed;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:min(780px,calc(100vw - 44px));max-width:none;max-height:calc(100vh - 32px);padding:24px 18px 38px;box-sizing:border-box;overflow:auto;border:0;border-radius:0;background:transparent;box-shadow:none;color:#304334;font:15px/1.9 "Microsoft YaHei","PingFang SC",sans-serif;}
+#extra-letter::backdrop{background:rgba(1,9,6,.74);backdrop-filter:blur(9px);}
+#extra-letter .extra-close{position:absolute;right:30px;top:32px;z-index:12;float:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid #9a835b44;border-radius:50%;background:#fbf4e6;color:#685b44;font:22px/1 sans-serif;cursor:pointer;}
+#extra-letter .extra-close:hover{background:#e9dcc1;color:#304334;}
+.letter-envelope{position:relative;isolation:isolate;padding:0 10px 92px;}
+.letter-envelope-back{position:absolute;z-index:0;inset:130px 0 0;border:1px solid #ad946b77;border-radius:6px 6px 12px 12px;background:linear-gradient(145deg,#bca17b,#dfcca8 65%,#bda27b);box-shadow:0 28px 65px #0007;}
+.letter-envelope-back::before{content:"";position:absolute;left:0;right:0;top:-105px;height:150px;background:linear-gradient(170deg,#eee0c2,#bfa37b);clip-path:polygon(0 100%,50% 0,100% 100%);}
+.letter-paper{position:relative;z-index:2;margin:0 15px;padding:38px 38px 28px;border:1px solid #d3c29d;border-radius:4px;background:linear-gradient(100deg,#f8efdc,#fffbf0 48%,#f7ecd5);box-shadow:0 8px 26px #45331e38,inset 0 0 50px #e3c99d21;}
+.letter-paper::before{content:"";position:absolute;inset:12px;pointer-events:none;border:1px solid #c9b2803b;}
+#extra-letter .extra-eyebrow{font:9px/1.8 sans-serif;letter-spacing:4px;color:#98805b;padding-right:36px;}
+#extra-letter h2{margin:12px 0 18px;padding:0 22px 17px 0;border-bottom:1px solid #bba57b44;color:#2d4938;font:500 clamp(23px,2.6vw,32px)/1.5 "SimSun","Songti SC",serif;letter-spacing:2px;}
+.letter-reading-scroll{max-height:min(47vh,430px);overflow:auto;padding-right:10px;scrollbar-width:thin;scrollbar-color:#bdab87 transparent;}
+#extra-letter .extra-letter-body{font:15px/2.05 "Microsoft YaHei","PingFang SC",sans-serif;color:#485347;}
+#extra-letter .extra-letter-body p{margin:0 0 17px;white-space:pre-wrap;overflow-wrap:anywhere;}
+#extra-letter .extra-letter-body p:first-child{font-weight:600;color:#354f3a;}
+#extra-letter .extra-signature{margin:22px 0 2px;text-align:right;color:#7e6b49;font:13px/1.8 "SimSun",serif;}
+.letter-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;padding-top:13px;border-top:1px solid #baa77e33;}
+.letter-tools button,#extra-letter .letter-save,#extra-letter .letter-cancel{padding:7px 13px;border:1px solid #9b896344;border-radius:6px;color:#36513c;background:transparent;font:12px/1.6 sans-serif;cursor:pointer;}
+.letter-tools button:hover{background:#e6d9bc66;}.letter-status{color:#8e805f;font:10px/1.7 sans-serif;}
+.letter-envelope-front{position:absolute;z-index:4;bottom:0;left:0;right:0;height:118px;pointer-events:none;border:1px solid #b39a724d;border-radius:0 0 12px 12px;background:linear-gradient(160deg,#e9dbbf,#d3bb94);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);}
+.letter-envelope-edge{position:absolute;z-index:3;left:0;right:0;bottom:0;height:118px;pointer-events:none;background:#ddc8a6;border-radius:0 0 12px 12px;}
+.letter-envelope-edge::before,.letter-envelope-edge::after{content:"";position:absolute;inset:0;background:#eddfc4;clip-path:polygon(0 0,50% 65%,0 100%);}.letter-envelope-edge::after{clip-path:polygon(100% 0,50% 65%,100% 100%);background:#decbab;}
+.letter-wax{position:absolute;z-index:5;left:50%;bottom:27px;transform:translateX(-50%) rotate(-8deg);display:grid;place-items:center;width:43px;height:43px;border-radius:48% 52% 49% 51%;border:3px solid #8d4938;background:radial-gradient(circle at 35% 28%,#ac6952,#72382c 75%);box-shadow:0 3px 5px #48271844,inset 0 0 0 1px #ce927a66;color:#e5b38a;font:24px/1 serif;pointer-events:none;}
+.letter-envelope-address{position:absolute;z-index:6;left:25px;bottom:19px;max-width:35%;color:#775f3f;font:italic 12px/1.8 "SimSun",serif;overflow-wrap:anywhere;pointer-events:none;}
+.letter-envelope-postmark{position:absolute;z-index:6;right:24px;bottom:21px;color:#8d7959;font:9px/1.8 sans-serif;letter-spacing:3px;pointer-events:none;}
+.letter-edit-form label{display:block;margin:12px 0;color:#6e715d;font:12px/1.8 sans-serif;}
+#extra-letter .letter-edit-form input,#extra-letter .letter-edit-form textarea{box-sizing:border-box;width:100%;margin-top:5px;padding:9px 10px;border:1px solid #baaa8655;border-radius:5px;color:#354c3c;background:#fffaf0;font:14px/1.8 sans-serif;}
+#extra-letter .letter-edit-form textarea{min-height:170px;resize:vertical;}
+#extra-letter .letter-save{background:#234b36;color:#f6e9cd;border-color:#234b36;margin-right:8px;}
+.letter-edit-scroll{max-height:49vh;overflow:auto;padding-right:8px;}.letter-read[hidden],.letter-edit-form[hidden]{display:none;}
+#extra-letter[open] .letter-paper{animation:letterPaperReveal .5s ease-out both;}
+@keyframes letterPaperReveal{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:600px){#extra-letter.extra-dialog{width:calc(100vw - 18px);padding:18px 7px 25px;}.letter-paper{margin:0 8px;padding:30px 22px 23px;}.letter-envelope{padding-bottom:82px;}.letter-envelope-front,.letter-envelope-edge{height:104px;}#extra-letter .extra-close{right:22px;top:25px;}#extra-letter .extra-letter-body{font-size:14px;}.letter-envelope-postmark{letter-spacing:1px;font-size:8px;}.letter-envelope-address{left:16px;}}
+@media(prefers-reduced-motion:reduce){#extra-letter[open] .letter-paper{animation:none;}}
