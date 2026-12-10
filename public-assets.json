@@ -38,6 +38,7 @@
     "vendor/three/OrbitControls.js",
     "vendor/three/RoomEnvironment.js",
     "vendor/three/three.module.js",
-    "wish-tag.css"
+    "wish-tag.css",
+    "wish-tree-tags.mjs"
   ]
 }
