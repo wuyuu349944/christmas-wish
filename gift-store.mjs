@@ -1,0 +1,7 @@
+let database;
+export async function giftDatabase(){if(database)return database;database=await new Promise((resolve,reject)=>{const request=indexedDB.open('christmas-private-gifts-v1',1);request.onupgradeneeded=()=>{request.result.createObjectStore('drafts',{keyPath:'id'});request.result.createObjectStore('prefs',{keyPath:'key'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});return database}
+export async function saveDraft(record){const db=await giftDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction('drafts','readwrite');tx.objectStore('drafts').put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
+export async function allDrafts(){const db=await giftDatabase();return new Promise((resolve,reject)=>{const r=db.transaction('drafts').objectStore('drafts').getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.updated-a.updated));r.onerror=()=>reject(r.error)})}
+export async function getDraft(id){return (await allDrafts()).find(d=>d.id===id)||null}
+export async function savePreference(key,value){const db=await giftDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction('prefs','readwrite');tx.objectStore('prefs').put({key,value});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+export async function getPreference(key){const db=await giftDatabase();return new Promise((resolve,reject)=>{const r=db.transaction('prefs').objectStore('prefs').get(key);r.onsuccess=()=>resolve(r.result?.value);r.onerror=()=>reject(r.error)})}
