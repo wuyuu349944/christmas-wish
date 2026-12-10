@@ -5,6 +5,7 @@
     "NOTICE.md",
     "app.js",
     "background-music.mp3",
+    "default-blessings.mjs",
     "enhancements.css",
     "enhancements.mjs",
     "gesture-learn.js",

@@ -1,3 +1,4 @@
+import './wish-tree-tags.mjs?v=flight1';
 import { getNickname, formatNickname } from "./recipient.mjs";
 import { gesture, photos, bus } from './store.js';
 import { setSceneTheme } from './main.js';
@@ -64,7 +65,7 @@ function wishStorageKey(){return 'xmas-personal-wish-v1:'+ (window.__XMAS_GIFT_I
 function readWish(){try{return localStorage.getItem(wishStorageKey())||''}catch{return ''}}
 function showWish(text){wishNote.hidden=false;wishNote.querySelector('span').textContent=formatNickname(text)}
 const oldWish=readWish();if(oldWish)showWish(oldWish);else if(window.__XMAS_GIFT__&&settings.defaultWish)showWish(settings.defaultWish);
-$('form').addEventListener('submit',e=>{e.preventDefault();const text=input.value.trim();if(!text){input.focus();return}try{localStorage.setItem(wishStorageKey(),text)}catch{}wish.close();animateWish(text);bus.emit('gift:changed');tell('愿望已写进星光里。')});
+$('form').addEventListener('submit',e=>{e.preventDefault();const text=input.value.trim();if(!text){input.focus();return}try{localStorage.setItem(wishStorageKey(),text)}catch{}wish.close();bus.emit('wish:begin',text);animateWish(text);bus.emit('gift:changed');tell('愿望已写进星光里。')});
 $('select').addEventListener('change',e=>{chosenTheme=e.target.value;setSceneTheme(chosenTheme);bus.emit('gift:changed');tell(`已切换为${e.target.selectedOptions[0].textContent}`)});
 $('[data-action="snow"]').addEventListener('click',e=>{snowing=!snowing;bus.emit('gift:changed');e.currentTarget.textContent=`飘雪　${snowing?'开启':'关闭'}`;e.currentTarget.setAttribute('aria-pressed',String(snowing))});
 const canvas=$('.extra-effects'),ctx=canvas.getContext('2d');
@@ -119,7 +120,7 @@ function animateWish(text){
  const pixels=c.getImageData(0,0,mask.width,mask.height).data,ox=(W-mask.width)/2,oy=(H-mask.height)/2;
  for(let y=0;y<mask.height;y+=2.7)for(let x=0;x<mask.width;x+=2.7)if(pixels[(Math.floor(y)*mask.width+Math.floor(x))*4+3]>80)wishDots.push({sx:W/2+(Math.random()-.5)*W,sy:H/2+(Math.random()-.5)*H,tx:ox+x+(Math.random()-.5)*.55,ty:oy+y+(Math.random()-.5)*.55,dx:(Math.random()-.5)*90,dy:(Math.random()-.5)*90});
  wishBackdrop.hidden=false;wishBackdrop.style.opacity='1';wishBackdrop.style.width=`${mask.width+60}px`;wishBackdrop.style.height=`${mask.height+50}px`;
- if(!wishDots.length){wishBackdrop.hidden=true;showWish(text)}
+ if(!wishDots.length){wishBackdrop.hidden=true;bus.emit('wish:finished')}
 }
 function frame(time){
  requestAnimationFrame(frame);if(!started||!ctx||document.hidden){lastTime=time;return}
@@ -168,7 +169,7 @@ function frame(time){
   const easing=arrive*arrive*(3-2*arrive);wishCtx.fillStyle='#ffe4ab';wishCtx.globalAlpha=1-leave;
   for(const p of wishDots){const x=p.sx+(p.tx-p.sx)*easing+p.dx*leave,y=p.sy+(p.ty-p.sy)*easing+p.dy*leave;wishCtx.fillRect(x,y,1.55,1.55)}
   wishCtx.globalAlpha=1;wishBackdrop.style.opacity=String(1-leave);
-  if(age>8.5){wishDots=[];wishBackdrop.hidden=true;showWish(wishText)}
+  if(age>8.5){wishDots=[];wishBackdrop.hidden=true;wishNote.hidden=true;bus.emit('wish:finished')}
  }
  // 祝福使用独立文字层，始终与整段烟花同时出现，不受愿望粒子数量影响。
  const burstRemaining=bursts.reduce((max,p)=>Math.max(max,p.life-p.age),0);
@@ -209,3 +210,6 @@ import('./letter-envelope.mjs').catch(error=>console.error('Letter envelope fail
 // 许愿吊牌只作用于愿望弹窗。
 const wishStyle=document.createElement('link');wishStyle.rel='stylesheet';wishStyle.href=new URL('./wish-tag.css',import.meta.url).href;document.head.appendChild(wishStyle);
 wish.querySelector('h2').textContent='把愿望交给星光';wish.querySelector('label').textContent='写下心愿，挂在这一树星光里。';wish.querySelector('.extra-send').textContent='✧ 挂上我的愿望';
+
+bus.on('wish:collection',list=>{settingsRevision++;settings={...settings,wishTags:list}});
+

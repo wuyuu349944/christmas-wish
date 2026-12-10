@@ -4,7 +4,7 @@ import { getNickname, DEFAULT_NICKNAME } from './recipient.mjs';
 import { getGiftSettings } from './enhancements.mjs';
 import { getMusicSource } from './music.js';
 import { encryptGift, generateAccessKey, randomGiftId, validateGift, base64 } from './gift-crypto.mjs';
-import { allDrafts, saveDraft, getDraft, getPreference, savePreference } from './gift-store.mjs';
+import { allDrafts, deleteDraft, saveDraft, getDraft, getPreference, savePreference } from './gift-store.mjs';
 import { makeZip, downloadFile } from './gift-zip.mjs';
 if(!window.__XMAS_CREATOR__)throw Error('制作工具仅在本机制作页启用');
 const dialog=document.createElement('dialog');dialog.className='gift-maker';dialog.setAttribute('aria-labelledby','maker-title');
@@ -19,7 +19,7 @@ dialog.innerHTML=`<button class="maker-close" aria-label="关闭">×</button><h2
 <div class="maker-result" hidden><p><a id="maker-preview" target="_blank" rel="noopener" style="color:#ead49e">在本机新窗口测试密钥 →</a></p><label>专属链接<input id="maker-link" readonly></label><label>请单独保存这把密钥<input id="maker-final-key" readonly autocomplete="off"></label><button data-do="copy" class="secondary">复制链接和密钥</button><button data-do="gift" class="secondary">下载此份加密礼物</button></div>
 <h3>发布与备份</h3><button data-do="site">导出完整网站 ZIP</button><button data-do="backup" class="secondary">导出本机草稿备份</button><button data-do="import" class="secondary">导入草稿备份</button><input id="maker-import" type="file" accept=".json,application/json" hidden>
 <p class="maker-note">网站 ZIP 含共用程序和所有已加密礼物；后续新增朋友，只需更新同一个网站。草稿备份未加密，请只留在自己电脑里，不要上传。</p>
-<h3>本机保存的礼物</h3><div class="maker-drafts"></div>`;
+<p><button data-do="defaults" class="secondary">显示默认祝福卡（24 张）</button></p><h3>本机保存的礼物</h3><div class="maker-drafts"></div>`;
 document.body.appendChild(dialog);const $=q=>dialog.querySelector(q),status=$('.maker-status');
 let currentId=randomGiftId(),currentRecord=null,saving=null,saveTimer=null,suspended=false,busy=false,lastEnvelope=null;
 window.__XMAS_DRAFT_ID__=currentId;
@@ -39,7 +39,7 @@ async function mediaData(src,image=false){
  try{return await promise}catch(e){mediaCache.delete(src);throw e}
 }
 async function capture(){
- const snapshot=photos.map(p=>({src:p.src,caption:p.captionTemplate??p.caption})),preferences=getGiftSettings();
+ const snapshot=photos.filter(p=>!p.isDefault).map(p=>({src:p.src,caption:p.captionTemplate??p.caption})),preferences=getGiftSettings();
  const captured=[];for(const p of snapshot)captured.push({data:await mediaData(p.src,true),caption:p.caption});
  return validateGift({version:1,nickname:getNickname(),photos:captured,settings:preferences.settings,theme:preferences.theme,snow:preferences.snow,music:await mediaData(getMusicSource())});
 }
@@ -56,8 +56,10 @@ async function loadRecord(record){
  suspended=true;clearTimeout(saveTimer);if(saving)try{await saving}catch{}
  currentId=record.id;window.__XMAS_DRAFT_ID__=currentId;currentRecord=record;window.__XMAS_DRAFT_RESTORED__=true;
  try{for(const p of [...photos])removePhoto(p.id);bus.emit('recipient:set',record.payload.nickname);bus.emit('gift:settings',record.payload.settings);bus.emit('gift:preferences',record.payload);if(record.payload.music)bus.emit('gift:music',record.payload.music);for(const p of record.payload.photos)addPhoto(p.data,p.caption);syncEditor();lastEnvelope=null;$('.maker-result').hidden=true;$('#maker-key').value='';await savePreference('last-id',currentId);tell(`已载入「${record.title}」`)}finally{suspended=false}
+ const {ensureBlessings}=await import('./default-blessings.mjs?v=3');ensureBlessings();
 }
-async function renderDrafts(){const list=$('.maker-drafts');const records=await allDrafts();list.replaceChildren();for(const record of records){const row=document.createElement('div');row.className='draft-row';const label=document.createElement('span');label.textContent=`${record.title} · ${record.payload.photos.length} 张照片 · ${record.envelope?'已有加密版本':'草稿'}`;const button=document.createElement('button');button.className='secondary';button.textContent=record.id===currentId?'当前礼物':'载入';button.disabled=record.id===currentId;button.addEventListener('click',()=>run(()=>loadRecord(record)));row.append(label,button);list.appendChild(row)}}
+
+async function renderDrafts(){const list=$('.maker-drafts');const records=await allDrafts();list.replaceChildren();for(const record of records){const row=document.createElement('div');row.className='draft-row';const label=document.createElement('span');label.textContent=`${record.title} · ${record.payload.photos.length} 张照片 · ${record.envelope?'已有加密版本':'草稿'}`;const button=document.createElement('button');button.className='secondary';button.textContent=record.id===currentId?'当前礼物':'载入';button.disabled=record.id===currentId;button.addEventListener('click',()=>run(()=>loadRecord(record)));const del=document.createElement('button');del.className='secondary';del.textContent='删除';del.style.color='#efb3a6';del.addEventListener('click',()=>{if(!confirm(`删除本机礼物「${record.title}」？此操作无法撤销，已发布的网站不会同步删除。`))return;run(async()=>{clearTimeout(saveTimer);if(saving)await saving;clearTimeout(saveTimer);const active=record.id===currentId;await deleteDraft(record.id);if(active){currentId=randomGiftId();window.__XMAS_DRAFT_ID__=currentId;currentRecord=null;lastEnvelope=null;$('.maker-result').hidden=true;$('#maker-key').value='';await savePreference('last-id',null);}await renderDrafts();tell('本机礼物已删除。'+(active?'当前内容暂留供查看；再次保存会创建新草稿。':''))})});row.append(label,button,del);list.appendChild(row)}}
 function baseURL(){let value=$('#maker-base').value.trim();const u=new URL(value);if(u.username||u.password)throw Error('网站地址不能包含账号或密码');if(u.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(u.hostname))throw Error('请填写 HTTPS 网站地址');u.search='';u.hash='';if(!u.pathname.endsWith('/'))u.pathname+='/';return u}
 async function encryptCurrent(){
  const base=baseURL(),record=await saveCurrent();let key=$('#maker-key').value.trim();if(!key){key=generateAccessKey();$('#maker-key').value=key}
@@ -93,3 +95,5 @@ $('[data-do="import"]').addEventListener('click',()=>$('#maker-import').click())
 $('#maker-import').addEventListener('change',()=>run(async()=>{const file=$('#maker-import').files[0];if(!file)return;if(file.size>100*1024*1024)throw Error('备份文件过大');const data=JSON.parse(await file.text());if(data.format!=='christmas-local-backup'||data.version!==1)throw Error('不是可识别的草稿备份');validateGift(data.payload);await loadRecord({id:randomGiftId(),title:data.payload.nickname,updated:Date.now(),payload:data.payload});await saveCurrent();$('#maker-import').value=''}));
 const launch=document.createElement('button');launch.className='gift-maker-launch';launch.textContent='制作与加密分享';launch.type='button';launch.addEventListener('click',async()=>{syncEditor();dialog.showModal();await renderDrafts().catch(e=>tell(e.message))});document.querySelector('.extra-menu-panel')?.appendChild(launch);
 try{const base=await getPreference('site-base');$('#maker-base').value=base||'https://wuyuu349944.github.io/christmas-wish/';const last=await getPreference('last-id');if(last){const record=await getDraft(last);if(record)await loadRecord(record)}await renderDrafts();if(!currentRecord)tell('制作完成后会自动保存在当前浏览器。进入“回忆”上传照片，再设置昵称和留言。')}catch(e){tell('本机自动保存暂不可用，可使用“导出本机草稿备份”。')}
+
+$('[data-do="defaults"]').addEventListener('click',()=>run(async()=>{const m=await import('./default-blessings.mjs?v=3');if(photos.some(p=>!p.isDefault)){tell('当前有自己的照片。请先到回忆面板删除照片，再启用默认祝福卡。');return}m.ensureBlessings();tell(`已显示 ${photos.filter(p=>p.isDefault).length} 张默认祝福卡；照片数量仍为 0，不影响分享。`)}));

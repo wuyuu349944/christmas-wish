@@ -5,3 +5,5 @@ export async function allDrafts(){const db=await giftDatabase();return new Promi
 export async function getDraft(id){return (await allDrafts()).find(d=>d.id===id)||null}
 export async function savePreference(key,value){const db=await giftDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction('prefs','readwrite');tx.objectStore('prefs').put({key,value});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 export async function getPreference(key){const db=await giftDatabase();return new Promise((resolve,reject)=>{const r=db.transaction('prefs').objectStore('prefs').get(key);r.onsuccess=()=>resolve(r.result?.value);r.onerror=()=>reject(r.error)})}
+
+export async function deleteDraft(id){const db=await giftDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(['drafts','prefs'],'readwrite');tx.objectStore('drafts').delete(id);const prefs=tx.objectStore('prefs'),req=prefs.get('last-id');req.onsuccess=()=>{if(req.result?.value===id)prefs.delete('last-id')};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}

@@ -14,6 +14,7 @@ async function launch(payload=null){
  try{
   await import('./app.js');await import('./music.js');await import('./enhancements.mjs');
   if(window.__XMAS_CREATOR__){await import('./photo-caption-editor.mjs');await import('./gift-maker.mjs');}
+  await import('./default-blessings.mjs?v=3');
   document.documentElement.classList.remove('gift-locked');gate.remove();
   if(payload){const lock=document.createElement('button');lock.type='button';lock.className='gift-lock-button';lock.textContent='重新上锁';lock.addEventListener('click',()=>location.reload());document.querySelector('.top-actions')?.appendChild(lock);}
  }catch(error){launching=false;message.textContent='页面资源加载失败，请检查文件是否完整，然后刷新。';button.disabled=false;console.error('Gift application failed to load',error);}

@@ -435,11 +435,13 @@ function createPhotoObject(rec) {
   const t = rand(0.14, 0.88);
   const tree = treePoint(t, rand(0, Math.PI * 2), rand(0.15, 0.55));
   const sc = scatterPoint();
+  if(rec.isWish){const slot=(rec.wishIndex||0)%12;tree.x=Math.sin(slot*2.4)*1.35;tree.y=1.8-slot*.28;tree.z=2.4;sc.x=tree.x*1.8;sc.y=tree.y;sc.z=2.8;}
   const obj = {
     id: rec.id, group, plane, halo, tex,
     tx: tree.x, ty: tree.y, tz: tree.z,
     sx: sc.x, sy: sc.y, sz: sc.z,
     baseRotY: rand(-0.3, 0.3), phase: rand(0, 6.28),
+    baseSize: rec.isDefault ? (rec.defaultIndex < 6 ? 1.22 : 0.78) : 1,
     style: rec.id % ENTRANCES.length,
     enterStart: clock ? clock.getElapsedTime() : 0,
     enterDur: rand(0.85, 1.35),
@@ -450,9 +452,10 @@ function createPhotoObject(rec) {
   return obj;
 }
 
-export function addPhoto(src, caption) {
+export function addPhoto(src, caption, options = {}) {
+  if(!options.isDefault&&!options.isWish)for(const p of [...photos])if(p.isDefault)removePhoto(p.id);
   const template = readCaption(src, caption || "圣诞回忆");
-  const rec = { id: nextPhotoId(), src, captionTemplate: template, caption: formatNickname(template) };
+  const rec = { ...options, id: nextPhotoId(), src, captionTemplate: template, caption: formatNickname(template) };
   photos.push(rec);
   if (booted) createPhotoObject(rec);
   bus.emit("photo:added", rec);
@@ -548,7 +551,7 @@ function updatePhotos(time, fade = 1) {
       lerp(o.ty, o.sy, k) + oy + bob,
       lerp(o.tz, o.sz, k)
     );
-    o.group.scale.setScalar(s * (1 + 0.35 * o.highlight));
+    o.group.scale.setScalar(s * (o.baseSize || 1) * (1 + 0.35 * o.highlight));
     o.group.lookAt(camera.position);
     o.group.rotateY(o.baseRotY + ry);
     o.group.rotateZ(rz);

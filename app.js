@@ -1306,3 +1306,6 @@ document.addEventListener("keydown", (e) => {
 });
 
 console.log("✅ 全部交互已绑定");
+
+// 独立入口也启用空相册祝福卡。
+import("./default-blessings.mjs?v=3").then(m=>m.ensureBlessings()).catch(e=>console.error("默认祝福卡加载失败",e));
