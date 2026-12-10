@@ -1,0 +1,88 @@
+/* 右上角一体式入口，展开内容紧贴入口，不占用场景左侧。 */
+.extra-shell[hidden]{display:none;}
+.extra-shell{color:#f5e5c5;font-family:"Microsoft YaHei",sans-serif;}
+.extra-menu{position:relative;display:inline-flex;align-items:center;color:var(--ivory,#f2e4c7);font-family:var(--sans,"Microsoft YaHei",sans-serif);}
+.extra-toggle.icon-btn{display:inline-flex;align-items:center;gap:7px;width:auto;height:36px;min-width:62px;padding:0 10px;border:0;border-radius:9px;background:transparent;box-shadow:none;color:inherit;cursor:pointer;font:12px/1.4 inherit;letter-spacing:1px;}
+.extra-toggle.icon-btn:hover,.extra-toggle.icon-btn[aria-expanded="true"]{color:#ffe0a2;background:#ead5a012;}
+.extra-toggle>span:first-child{font-size:21px;line-height:1;}
+.extra-menu-panel{position:fixed;left:auto;bottom:auto;box-sizing:border-box;width:248px;max-height:calc(100vh - 130px);overflow:auto;margin:0;padding:20px;border:1px solid #dec59036;border-radius:16px;background:linear-gradient(145deg,#14221ff5,#081411fa);color:#eee3ca;box-shadow:0 14px 50px #0008,inset 0 1px #fff6df08;backdrop-filter:blur(24px);z-index:1200;font:13px/1.6 "Microsoft YaHei",sans-serif;}
+.extra-menu-panel[hidden]{display:none;}
+.extra-menu-panel::backdrop{background:transparent;}
+.extra-menu-panel h2{font:11px/1.6 "Microsoft YaHei",sans-serif;letter-spacing:3px;color:#cbb78b;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid #d8bf8a24;}
+.extra-menu-panel button{box-sizing:border-box;display:block;width:100%;padding:10px 0;margin:0;border:0;border-bottom:1px solid #e8d6a512;border-radius:0;background:transparent;color:#f2e8d3;text-align:left;cursor:pointer;font:13px/1.6 inherit;transition:color .2s;}
+.extra-menu-panel button::after{content:'↗';float:right;color:#ae9b73;}
+.extra-menu-panel button:hover{color:#ffe2a5;}
+.extra-menu-panel label{display:block;padding:13px 0 10px;color:#b7b9a9;font-size:11px;letter-spacing:1px;}
+.extra-menu-panel select{box-sizing:border-box;width:100%;margin-top:6px;padding:7px 9px;color:#e8dec8;background:#15241e;border:1px solid #e2c99124;border-radius:7px;font:12px/1.5 inherit;}
+.extra-help{margin:14px 0 0;color:#91a195;font-size:10px;line-height:1.9;letter-spacing:0;}
+.extra-status{color:#c3c8b4;font-size:10px;line-height:1.8;margin-top:6px;}
+.extra-effects{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;}
+.extra-wish-note{position:fixed;left:40px;bottom:195px;max-width:240px;z-index:30;color:#ecd5a3;pointer-events:none;font:14px/1.9 "SimSun",serif;white-space:pre-wrap;text-shadow:0 2px 10px #000;}
+.extra-wish-note small{display:block;font:10px/2 sans-serif;letter-spacing:3px;color:#b1b7a8;}
+.extra-wish-note[hidden]{display:none;}
+.extra-dialog {width:min(580px,calc(100vw - 48px));max-height:82vh;overflow:auto;box-sizing:border-box;border:1px solid #ddc28b77;border-radius:20px;padding:36px;color:#f8e9cc;background:linear-gradient(150deg,#132a26,#071513);box-shadow:0 25px 120px #000a;font:15px/1.9 "Microsoft YaHei",sans-serif;}
+.extra-dialog::backdrop {background:#000a;backdrop-filter:blur(8px);}
+.extra-dialog h2 {font:28px/1.5 "SimSun",serif;letter-spacing:2px;margin:10px 0 20px;}
+.extra-dialog .extra-close {float:right;border:0;background:none;color:#efdfbc;font:24px sans-serif;cursor:pointer;}
+.extra-dialog p {white-space:pre-wrap;margin:16px 0;}
+.extra-eyebrow {font-size:10px;letter-spacing:4px;color:#c6aa78;text-transform:uppercase;}
+.extra-signature {text-align:right;color:#d2b67f;font-size:13px;}
+.extra-dialog textarea {box-sizing:border-box;width:100%;resize:vertical;min-height:110px;padding:14px;border:1px solid #d4b97866;border-radius:10px;background:#03110dcc;color:#ffedcb;font:16px/1.8 inherit;}
+.extra-send {background:#e5c992;color:#10201b;padding:11px 20px;border:0;border-radius:25px;margin-top:12px;cursor:pointer;font:14px sans-serif;}
+/* 居中祝福独立于烟花画布，保证绽放期间持续可读。 */
+.extra-firework-message {position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:68;pointer-events:none;box-sizing:border-box;width:min(880px,74vw);padding:32px 12px;text-align:center;opacity:0;visibility:hidden;transition:opacity .35s ease;background:radial-gradient(ellipse,#020c16aa,transparent 72%);}
+.extra-firework-message.is-visible {opacity:1;visibility:visible;}
+.extra-firework-message small {display:block;font:10px/2 sans-serif;letter-spacing:5px;color:#eed1a1;text-shadow:0 2px 8px #000;}
+.extra-firework-message strong {display:block;font:500 clamp(26px,3vw,48px)/1.6 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.12em;color:#ffe6b4;text-shadow:0 2px 14px #000,0 0 24px #f8c56a66;}
+.extra-wish-canvas {position:fixed;inset:0;width:100%;height:100%;z-index:64;pointer-events:none;}
+.extra-wish-backdrop {position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:88vw;z-index:63;pointer-events:none;border-radius:40px;background:radial-gradient(ellipse,#02100fe8,#02100fbb 55%,transparent 76%);}
+.extra-wish-backdrop[hidden] {display:none;}
+
+#experience #dedication{opacity:1;visibility:visible;z-index:24;animation:dedicationHover 6s ease-in-out infinite;}
+@keyframes dedicationHover{0%,100%{opacity:1;transform:translateY(-50%) rotate(-.35deg);}50%{opacity:1;transform:translateY(calc(-50% - 7px)) rotate(.35deg);}}
+@media(max-width:900px){.extra-wish-note{left:20px;max-width:180px;}.extra-menu-panel{width:230px;}.extra-firework-message{width:90vw;}}
+@media(prefers-reduced-motion:reduce){#experience #dedication{animation:none;transform:translateY(-50%);}}
+
+/* 深绿色实底题字牌，保留原来的边角与悬浮动画。 */
+#experience #dedication{background:linear-gradient(145deg,#173b2b 0%,#102d22 60%,#0c231b 100%);border-color:#bda36680;box-shadow:0 18px 48px #0008,inset 0 1px 0 #f4e0a51c;backdrop-filter:none;-webkit-backdrop-filter:none;}
+.extra-firework-message{transition:none;}
+
+/* 惊喜入口恢复到左侧 To 卡片上方。 */
+.extra-menu{position:fixed;left:40px;top:168px;z-index:55;}
+.extra-toggle.icon-btn{height:auto;min-width:132px;padding:12px 20px;border:1px solid #d6bd7e88;border-radius:30px;background:linear-gradient(145deg,#23382bf2,#10271ff5);color:#f4dfaf;font-size:15px;letter-spacing:2px;box-shadow:inset 0 1px 0 #fff0c018;backdrop-filter:blur(15px);}
+.extra-toggle.icon-btn:hover,.extra-toggle.icon-btn[aria-expanded="true"]{background:#294533;border-color:#e7ce94;}
+@media(max-height:760px){.extra-menu{top:132px;}}
+@media(max-width:900px){.extra-menu{left:20px;top:135px;}}
+
+/* 统一左侧组合：固定间距，同步轻浮动，无旋转。 */
+#experience .dedication-group{position:fixed;left:40px;top:47%;z-index:24;display:flex;flex-direction:column;align-items:flex-start;gap:18px;width:max-content;max-width:30vw;transform:translateY(-50%);animation:dedicationGroupFloat 7s ease-in-out infinite;}
+#experience .dedication-group .extra-menu{position:relative;left:auto;top:auto;z-index:55;}
+#experience .dedication-group .extra-menu[hidden]{display:none;}
+#experience .dedication-group #dedication{position:relative;left:auto;top:auto;transform:none;animation:none;background:linear-gradient(145deg,#153326,#0c251c);border-color:#bca26955;box-shadow:0 14px 38px #0006,inset 0 1px #e8d3a510;}
+@keyframes dedicationGroupFloat{0%,100%{transform:translateY(-50%);}50%{transform:translateY(calc(-50% - 3px));}}
+/* 八种手势使用两排说明，保持全部可见。 */
+#experience .gesture-dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(1040px,calc(100vw - 420px));max-width:none;gap:3px;padding:7px;}
+#experience .gesture-item{min-width:0;display:flex;flex-direction:row;text-align:left;gap:9px;padding:8px 11px;}
+#experience .gesture-item__copy{min-width:0;}
+#experience .gesture-item__copy b{font-size:12px;letter-spacing:1px;}
+#experience .gesture-item__copy small{font-size:10px;line-height:1.6;white-space:normal;}
+#experience .gesture-item__icon{flex:0 0 28px;width:28px;height:28px;}
+@media(max-width:1500px){#experience .gesture-dock{bottom:115px;width:min(960px,calc(100vw - 48px));}}
+@media(max-width:900px){#experience .dedication-group{left:20px;max-width:35vw;}#experience .gesture-dock{grid-template-columns:repeat(4,minmax(0,1fr));}#experience .gesture-item{padding:6px;gap:4px;}#experience .gesture-item__icon{display:none;}}
+@media(prefers-reduced-motion:reduce){#experience .dedication-group{animation:none;transform:translateY(-50%);}}
+
+/* 取消两项后，六项手势按两排三列展示。 */
+#experience .gesture-dock{grid-template-columns:repeat(3,minmax(0,1fr));}
+
+/* To 卡片透明底预览：仅覆盖背景，其他样式保留。 */
+#experience #dedication,
+#experience .dedication-group #dedication { background: transparent; }
+
+/* 仅惊喜按钮透明，展开菜单沿用原深绿色背景。 */
+.extra-toggle.icon-btn,
+.extra-toggle.icon-btn:hover,
+.extra-toggle.icon-btn[aria-expanded="true"] {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}

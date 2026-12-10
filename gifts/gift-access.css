@@ -1,0 +1,27 @@
+html.gift-locked #experience{visibility:hidden!important;pointer-events:none!important;}
+.gift-gate{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 35%,#17372b,#06120d 62%,#030907);color:#f2e4c5;font:14px/1.8 "Microsoft YaHei",sans-serif;}
+.gift-gate-card{box-sizing:border-box;width:min(430px,100%);padding:36px;border:1px solid #d7bc7b55;border-radius:24px;background:#0d2019d9;box-shadow:0 28px 100px #0006;}
+.gift-gate small{display:block;color:#bca97a;font-size:10px;letter-spacing:4px;}
+.gift-gate h1{font:28px/1.5 "SimSun",serif;margin:16px 0;letter-spacing:2px;}
+.gift-gate p{color:#a6b9a9;font-size:12px;}
+.gift-gate label{display:block;margin:18px 0 6px;font-size:12px;}
+.gift-gate input{box-sizing:border-box;width:100%;padding:12px;color:#fbeac6;background:#03110c;border:1px solid #ccb57655;border-radius:9px;font:15px sans-serif;}
+.gift-gate button{width:100%;margin-top:20px;padding:12px;border:0;border-radius:30px;color:#10251a;background:#e2c68a;font:14px sans-serif;cursor:pointer;}
+.gift-gate button:disabled{opacity:.5;cursor:wait;}
+.gift-gate [role=status]{min-height:44px;margin:12px 0 0;color:#e2bc89;font-size:12px;overflow-wrap:anywhere;}
+.gift-viewer #dedication-edit,.gift-viewer #dropzone,.gift-viewer #memory-text,.gift-viewer #memory-add-text,.gift-viewer .or-divider,.gift-viewer .memory-card__remove,.gift-viewer .memory-card__edit,.gift-viewer .gift-maker-launch{display:none!important;}
+.gift-lock-button{border:1px solid #a9905b44;border-radius:9px;background:transparent;color:#c3b58f;padding:7px 10px;cursor:pointer;font:11px sans-serif;}
+.gift-maker{position:fixed;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;box-sizing:border-box;width:min(760px,calc(100vw - 40px));max-height:88vh;max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;border:1px solid #c9ad6e66;border-radius:20px;background:#0a1e15;color:#f4e5c6;padding:26px;font:13px/1.8 "Microsoft YaHei",sans-serif;}
+.gift-maker::backdrop{background:#000a;backdrop-filter:blur(8px);}
+.gift-maker h2{font-size:22px;margin:0 0 8px;}.gift-maker h3{font-size:14px;margin:24px 0 8px;color:#e5ca90;}
+.gift-maker input,.gift-maker textarea,.gift-maker select{box-sizing:border-box;width:100%;padding:9px;margin:5px 0 12px;border:1px solid #bdac7044;border-radius:8px;background:#03110b;color:#f7eddb;font:13px/1.6 sans-serif;}
+.gift-maker textarea{resize:vertical;min-height:100px;}
+.gift-maker button{margin:4px 8px 4px 0;padding:8px 12px;border:1px solid #c1a76b55;border-radius:9px;background:#dfc184;color:#0c2115;cursor:pointer;font:12px sans-serif;}
+.gift-maker button:disabled{opacity:.45;cursor:wait;}.gift-maker button.secondary{background:transparent;color:#deccaa;}
+.gift-maker label{display:block;font-size:12px;color:#c9c8b7;}.gift-maker .maker-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.gift-maker .maker-status{margin:12px 0;padding:10px 12px;min-height:24px;background:#163b2966;border-radius:9px;color:#d2dcba;white-space:pre-wrap;}
+.gift-maker .maker-result{border:1px solid #c8ae6b44;border-radius:12px;padding:14px;overflow-wrap:anywhere;}.gift-maker .maker-result[hidden]{display:none;}
+.gift-maker .maker-note{color:#9db3a2;font-size:11px;line-height:1.8;}.gift-maker .maker-close{float:right;background:none;border:0;color:#ded0ab;font-size:22px;padding:0 4px;}
+.gift-maker .draft-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #a38f5d22;}.gift-maker .draft-row span{overflow-wrap:anywhere;}
+.gift-maker-launch{display:block;width:100%;padding:10px 0;background:none;border:0;color:#e8d19e;text-align:left;cursor:pointer;font:13px sans-serif;}
+@media(max-width:650px){.gift-maker .maker-row{grid-template-columns:1fr;gap:0;}}

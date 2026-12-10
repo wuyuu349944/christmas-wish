@@ -1,0 +1,15 @@
+/* 居中纸质许愿吊牌，独立于信件与主页面样式。 */
+#extra-wish{box-sizing:border-box;position:fixed;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:min(440px,calc(100vw - 40px));max-height:calc(100dvh - 40px);overflow:auto;padding:72px 34px 32px;border:1px solid #c7a66e;border-radius:48px 48px 12px 12px;background:linear-gradient(120deg,#fff9e9,#f1e3c5);color:#243e33;box-shadow:0 24px 90px #0008,inset 0 0 0 7px #fff7e440;font-family:"Microsoft YaHei",sans-serif;}
+#extra-wish::before{content:'';position:absolute;left:calc(50% - 8px);top:29px;width:16px;height:16px;border-radius:50%;background:#213b31;box-shadow:0 0 0 3px #bfa374,0 0 0 6px #f8efd9;}
+#extra-wish::after{content:'';position:absolute;left:calc(50% - 2px);top:0;width:4px;height:36px;background:linear-gradient(90deg,#9c7740,#e8cb87,#a88245);transform:rotate(12deg);transform-origin:bottom;}
+#extra-wish::backdrop{background:#020c0bb8;backdrop-filter:blur(7px);}
+#extra-wish .extra-eyebrow{text-align:center;color:#897044;font-size:9px;letter-spacing:2.5px;}
+#extra-wish h2{font:25px/1.6 "SimSun",serif;text-align:center;color:#274638;margin:12px 0 22px;letter-spacing:2px;}
+#extra-wish form{display:grid;gap:16px;margin:0;}
+#extra-wish label{font-size:12px;color:#687564;line-height:1.8;}
+#extra-wish textarea{box-sizing:border-box;width:100%;min-height:150px;resize:vertical;border:0;border-radius:0;outline:0;padding:0 5px;background:repeating-linear-gradient(transparent,transparent 31px,#ac956c45 31px,#ac956c45 32px);color:#294336;font:15px/32px "Microsoft YaHei",sans-serif;box-shadow:none;}
+#extra-wish textarea:focus{outline:1px solid #b99a5b70;outline-offset:5px;}
+#extra-wish form>div{color:#8b7b5c!important;font-size:10px!important;}
+#extra-wish .extra-send{justify-self:center;min-width:200px;margin:5px 0 0;padding:13px 24px;border:1px solid #b79a5c;border-radius:30px;background:#274839;color:#f6e7bf;box-shadow:0 4px 12px #304c3220;font-size:14px;letter-spacing:2px;cursor:pointer;}
+#extra-wish .extra-close{position:absolute;top:18px;right:19px;color:#6c755b;background:transparent;border:0;font-size:27px;}
+@media(max-height:650px){#extra-wish{padding-top:57px;padding-bottom:22px;}#extra-wish h2{margin:6px 0 12px;}#extra-wish textarea{min-height:100px;}}
