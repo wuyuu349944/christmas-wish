@@ -200,7 +200,7 @@ new MutationObserver(()=>{
 }).observe(experience,{attributes:true,attributeFilter:['class']});
 addEventListener('pagehide',()=>{bursts=[];rockets=[]});
 
-export function getGiftSettings(){return {settings:{...structuredClone(settings),defaultWish:readWish()||settings.defaultWish},theme:chosenTheme,snow:snowing};}
+export function getGiftSettings(){return {settings:{...structuredClone(settings),defaultWish:readWish()||settings.defaultWish,scatterPhotoSize:gesture.scatterPhotoSize||1.5},theme:chosenTheme,snow:snowing};}
 bus.on('gift:settings',value=>{settingsRevision++;settings={...defaults,...value};refreshLetter();showWish(readWish()||settings.defaultWish)});
 bus.on('gift:preferences',value=>{if(['ice','gold','pink'].includes(value.theme)){chosenTheme=value.theme;setSceneTheme(chosenTheme);$('select').value=chosenTheme;}snowing=Boolean(value.snow);const button=$('[data-action="snow"]');button.textContent=`飘雪　${snowing?'开启':'关闭'}`;button.setAttribute('aria-pressed',String(snowing));});
 
@@ -213,3 +213,5 @@ wish.querySelector('h2').textContent='把愿望交给星光';wish.querySelector(
 
 bus.on('wish:collection',list=>{settingsRevision++;settings={...settings,wishTags:list}});
 
+
+bus.on('photo:size',size=>{settings.scatterPhotoSize=size});

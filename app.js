@@ -1,3 +1,5 @@
+import {isThumbsUp,createBlessingHold} from './blessing-gesture.mjs';
+import { updateNavigation } from './gesture-navigation.mjs';
 import { getNickname, setNickname } from "./recipient.mjs";
 import { initPhotoGesture } from "./gesture-photo.mjs";
 // ============================================================
@@ -106,6 +108,7 @@ let smoothScale = 1;
 let lastPalmAngle = null;
 let lastPalmAngleTime = 0;
 let smoothSpin = 0;
+const blessingHold=createBlessingHold();
 let okPrev = false;          // 上一帧 OK 状态，用于边沿触发
 let okCooldownUntil = 0;     // OK 触发冷却
 let currentLandmarks = [];  // 当前帧手部关键点，供全屏追踪可视化使用
@@ -414,15 +417,8 @@ function classifyHand(lm, handIdx) {
   // 标准 OK 手势：拇指(4)+食指(8)捏成圈，中指(12)/无名指(16)/小指(20)三指伸直向上。
   //   判据：圈(拇指食指近) + 中无小三指伸直 + 食指相对弯曲（凑向拇指成圈）。
   //   带迟滞防止抖动。
-  const ringClosed = pinchRatio < 0.55;                 // 拇指食指成圈
-  const threeFingersUp = exts[1] > 0.52 && exts[2] > 0.52 && exts[3] > 0.52;
-  const okCircle = ringClosed && threeFingersUp;
-  const wasOk = okStates[handIdx];
-  const okStrict = okCircle;
-  const okLoose = pinchRatio < 0.68 && exts[1] > 0.44 && exts[2] > 0.44 && exts[3] > 0.44;
-  let ok = wasOk ? okLoose : okStrict;
-  if (okStrict) okSince[handIdx] = tHand;
-  else if (wasOk && tHand - okSince[handIdx] > HYST_HOLD_MS) ok = false;
+  // 祝福改为点赞，触发由统一保持器处理。
+  const ok=isThumbsUp(lm);
 
   // 指向（伸食指）：食指指尖明显比其余三指伸得更远，且食指关节够直。
   //   这样即使手掌侧转/其余三指自然半弯，也能稳定识别，不再被误判为「旋掌」。
@@ -511,10 +507,7 @@ function updateGesture(results) {
   // 接管模式下交给 ML 层的边沿触发，这里跳过，避免同一手势触发两次文案
   const tOk = now();
   const mlDriving = learnConfig.takeover && !learnConfig.previewMode;
-  if (okNow && !okPrev && tOk > okCooldownUntil && !mlDriving) {
-    gesture.okPulse++;
-    okCooldownUntil = tOk + 2600;
-  }
+
   okPrev = okNow;
 
   // 主导手：优先正在指向的，其次捏合的
@@ -601,7 +594,7 @@ function updateGesture(results) {
       `${h.point ? "●指" : "○"}${h.pinch ? "捏" : ""}${h.ok ? "OK" : ""} 张${h.openness.toFixed(2)}`;
     const lines = hs.map(fmt);
     lines.push(`→ 模式 ${gesture.mode}  指${gesture.point ? "✓" : "✗"} OK${gesture.ok ? "✓" : "✗"} 旋${gesture.spin.toFixed(2)}`);
-    lines.push(`OK: 中无小三指>0.52 + 拇指食指成圈`);
+    lines.push(`祝福：拇指朝上、其余四指收拢，保持 0.7 秒`);
     lines.push(`指: 弯>145° 伸距>1.22`);
     renderDebug(lines.join("\n"));
   }
@@ -664,32 +657,7 @@ function drawTrail() {
   const W = window.innerWidth, H = window.innerHeight;
   trailCtx.clearRect(0, 0, W, H);
 
-  // —— 手掌运动轨迹 ——
-  const path = gesture.palmPath.filter(p => Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.t));
-  if (path.length >= 3) {
-    for (let i = 1; i < path.length; i++) {
-      const a = path[i - 1], b = path[i];
-      const age = clamp((now() - b.t) / 1400);
-      const alpha = (1 - age) * 0.5;
-      if (alpha <= 0) continue;
-      trailCtx.beginPath();
-      trailCtx.moveTo(a.x * W, a.y * H);
-      trailCtx.lineTo(b.x * W, b.y * H);
-      trailCtx.strokeStyle = `rgba(255,220,150,${alpha})`;
-      trailCtx.lineWidth = (1 - age) * 5 + 1;
-      trailCtx.lineCap = "round";
-      trailCtx.stroke();
-    }
-    const last = path[path.length - 1];
-    const g = trailCtx.createRadialGradient(last.x * W, last.y * H, 0, last.x * W, last.y * H, 26);
-    g.addColorStop(0, "rgba(255,232,180,0.42)");
-    g.addColorStop(1, "rgba(255,200,120,0)");
-    trailCtx.fillStyle = g;
-    trailCtx.beginPath();
-    trailCtx.arc(last.x * W, last.y * H, 26, 0, Math.PI * 2);
-    trailCtx.fill();
-  }
-
+  // 已取消掌心轨迹与拖尾光晕。
   if (!trackingVisible || !currentLandmarks.length) return;
 
   // media landmark 是摄像头原始坐标（未镜像）；屏幕坐标需 x → 1-x
@@ -788,7 +756,7 @@ function updateHUD() {
     pinch: ["捏合 · 悬浮", "星光悬停散开，看着这棵树", 0.9],
     spin: ["旋掌 · 转动", "顺 / 逆时针转动手掌，让树旋转", 0.7],
     point: ["食指 · 选照片", "准星靠近照片，停留 1 秒查看留言；收回食指可重选", 1],
-    ok: ["OK · 心愿", "星光四散，一句只给你的话", 1],
+    ok: ["点赞 · 祝福", "星光四散，一句只给你的话", 1],
   }[gesture.mode] || ["等待手势", "", 0.2];
 
   els.gestureTitle.textContent = label[0];
@@ -991,6 +959,7 @@ function renderMemory() {
   photos.forEach((rec, i) => {
     const card = document.createElement("div");
     card.className = "memory-card";
+    if(rec.isWish)card.dataset.wishTag="true";
     card.tabIndex = 0;
 
     const img = document.createElement("img");
@@ -1269,12 +1238,19 @@ function startLoop() {
     const learnLm = currentLandmarks[leadHandIdx] || currentLandmarks[0];
     recognize(learnLm || null);
     applyTakeover();
+    // 模型可以继续控制其他手势，祝福仅由新的点赞规则触发。
+    const blessing=blessingHold(landmarks.length===1&&(isThumbsUp(landmarks[0])||(gesture.mlActive&&gesture.mlControlLabel==='ok'))&&!gesture.extraModalOpen,t);
+    gesture.ok=blessing.active;
+    if(blessing.fire)gesture.okPulse++;
+    if(blessing.progress>0){gesture.point=false;gesture.pinch=false;gesture.spin=0;gesture.mode=blessing.active?'ok':'idle';}
+    else if(gesture.mode==='ok')gesture.mode=gesture.point?'point':gesture.openness>.5?'open':'fist';
     // 取消捏合交互与手势缩放；双手检测仍用于烟花。
     gesture.pinch = false;
     pinchStates[0] = pinchStates[1] = false;
     gesture.scale = 1;
     if (gesture.mode === "pinch") gesture.mode = gesture.openness < 0.32 ? "fist" : "open";
 
+    updateNavigation(landmarks,t);
     updateTrainer(t);
     drawOverlay(landmarks);
     drawTrail();

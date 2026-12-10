@@ -443,7 +443,7 @@ function createPhotoObject(rec) {
     baseRotY: rand(-0.3, 0.3), phase: rand(0, 6.28),
     baseSize: rec.isDefault ? (rec.defaultIndex < 6 ? 1.22 : 0.78) : 1,
     style: rec.id % ENTRANCES.length,
-    enterStart: clock ? clock.getElapsedTime() : 0,
+    enterStart: motionTime,
     enterDur: rand(0.85, 1.35),
     highlight: 0, highlightTarget: 0,
   };
@@ -551,7 +551,7 @@ function updatePhotos(time, fade = 1) {
       lerp(o.ty, o.sy, k) + oy + bob,
       lerp(o.tz, o.sz, k)
     );
-    o.group.scale.setScalar(s * (o.baseSize || 1) * (1 + 0.35 * o.highlight));
+    o.group.scale.setScalar(s * (o.baseSize || 1) * lerp(1,gesture.scatterPhotoSize||1.5,k) * (1 + 0.35 * o.highlight));
     o.group.lookAt(camera.position);
     o.group.rotateY(o.baseRotY + ry);
     o.group.rotateZ(rz);
@@ -560,31 +560,34 @@ function updatePhotos(time, fade = 1) {
   }
 }
 
+let motionTime=0;
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
-  const time = clock.getElapsedTime();
+  const realTime = clock.getElapsedTime();
+  if(!gesture.scenePaused)motionTime+=dt;
+  const time=motionTime;
 
   // 手势 → 形态
   let target = smoothstep(0.16, 0.82, gesture.openness);
   if (!gesture.handPresent) target = 0;
   if (time < 4.5) target = Math.max(target, 1 - smoothstep(0.4, 3.8, time));
   if (gesture.ok) target = 1;                          // OK：粒子彻底四散
-  spreadCur += (target - spreadCur) * (1 - Math.exp(-dt * 4.2));
+  if(!gesture.scenePaused||(gesture.handPresent&&!gesture.point&&!gesture.pausePose&&!gesture.extraModalOpen))spreadCur += (target - spreadCur) * (1 - Math.exp(-dt * 4.2));
 
   // 整体淡出：OK 文案展示期间粒子几乎隐去，让文案成为绝对主角
   let fadeTarget = 1;
   if (gesture.wishActive) fadeTarget = 0.06;          // 文案：粒子隐去
   fadeCur += (fadeTarget - fadeCur) * (1 - Math.exp(-dt * (gesture.wishActive ? 4.5 : 3.2)));
 
-  const sTarget = 1; // 手势缩放已取消，鼠标滚轮缩放保留
+  const sTarget = 1; // 取消手势缩放，保留鼠标滚轮
   scaleCur += (sTarget - scaleCur) * (1 - Math.exp(-dt * 4));
   treeRoot.scale.setScalar(scaleCur);
 
   // 旋转：基础缓慢旋转 + 手掌顺逆时针控制；OK 四散时轻微加速，营造绽放感
   spinCur += (gesture.spin - spinCur) * (1 - Math.exp(-dt * 6));
   const spinBoost = gesture.ok ? 0.5 : 0;
-  treeRoot.rotation.y += dt * (0.06 + spreadCur * 0.12 + spinCur + spinBoost);
+  if(!gesture.scenePaused)treeRoot.rotation.y += dt * gesture.spin;
   treeRoot.position.y = Math.sin(time * 0.7) * 0.1;
 
   // 更新 shader uniform（位置插值全在 GPU）
@@ -594,7 +597,7 @@ function animate() {
 
   // 光环随散开淡入并反向缓慢旋转（跟随整体淡出）
   ringGroup.children.forEach(r => {
-    r.rotation.y += dt * r.userData.speed * (1 + spreadCur);
+    if(!gesture.scenePaused)r.rotation.y += dt * r.userData.speed * (1 + spreadCur);
     r.material.opacity = (0.35 + spreadCur * 0.4) * fadeCur;
   });
 
@@ -606,7 +609,8 @@ function animate() {
   heartGroup.rotation.z = Math.sin(time * 0.5) * 0.06;
 
   updatePhotos(time, fadeCur);
-  controls.update();
+  controls.enabled=!gesture.scenePaused;
+  if(!gesture.scenePaused)controls.update();
   renderer.render(scene, camera);
 }
 

@@ -12,7 +12,7 @@ async function launch(payload=null){
  window.__XMAS_GIFT__=payload;window.__XMAS_CREATOR__=!payload&&local;
  if(payload)document.documentElement.classList.add('gift-viewer');
  try{
-  await import('./app.js');await import('./music.js');await import('./enhancements.mjs');
+  await import('./app.js');await import('./music.js');await import('./enhancements.mjs');await import('./layout-photo-controls.mjs');
   if(window.__XMAS_CREATOR__){await import('./photo-caption-editor.mjs');await import('./gift-maker.mjs');}
   await import('./default-blessings.mjs?v=3');
   document.documentElement.classList.remove('gift-locked');gate.remove();

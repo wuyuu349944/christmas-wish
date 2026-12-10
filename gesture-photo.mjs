@@ -39,7 +39,7 @@ export function initPhotoGesture({ gesture, photos, getScreenPhotos, highlightPh
   return function updatePhotoGesture(time) {
     const pointing = gesture.handPresent && gesture.point && !gesture.ok && !gesture.pinch;
     if (!pointing) dwell.reset();
-    if (!pointing || blocked()) { clearHighlight(); cursor.style.display = 'none'; if (pointing) dwell.step(null, time, true); return; }
+    if (!pointing || gesture.uiPointing || blocked()) { clearHighlight(); cursor.style.display = 'none'; if (pointing) dwell.step(null, time, true); return; }
     const x = gesture.pointX * innerWidth, y = gesture.pointY * innerHeight;
     cursor.style.display = 'block'; cursor.style.left = `${x}px`; cursor.style.top = `${y}px`;
     const target = choosePhoto(getScreenPhotos(), x, y, selected);

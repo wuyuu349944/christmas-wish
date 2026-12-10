@@ -1,8 +1,13 @@
 import { bus } from './store.js';
 const panel = document.createElement('section');
+panel.id='music-controls';
 panel.setAttribute('aria-label', '背景音乐');
-panel.style.cssText = 'position:fixed;left:20px;bottom:20px;z-index:1000;max-width:calc(100vw - 40px);padding:10px 14px;border:1px solid #b99a5766;border-radius:14px;background:#10100ee8;color:#f4dfaa;font:12px/1.6 sans-serif;backdrop-filter:blur(12px)';
+panel.style.cssText = 'position:fixed;left:auto;bottom:auto;right:24px;top:100px;z-index:1000;max-width:calc(100vw - 40px);padding:10px 14px;border:1px solid #b99a5766;border-radius:14px;background:#10100ee8;color:#f4dfaa;font:12px/1.6 sans-serif;backdrop-filter:blur(12px)';
 panel.innerHTML = `<div style="display:flex;align-items:center;gap:12px"><button type="button" style="cursor:pointer;background:#e8d5a5;color:#202018;border:0;border-radius:8px;padding:7px 12px">播放音乐</button><span>平安夜 · 钢琴</span><label>音量 <input aria-label="音乐音量" type="range" min="0" max="1" step="0.01" value="0.3" style="width:70px;vertical-align:middle"></label></div><details style="margin-top:4px"><summary style="cursor:pointer">音乐来源</summary><a href="https://incompetech.com/" target="_blank" rel="noopener" style="color:inherit">Silent Night — Kevin MacLeod (incompetech.com)</a><br>Licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a></details><div role="status"></div>`;
+// 控制卡片只保留播放和音量，音乐署名保留在 MUSIC-CREDIT.txt。
+panel.querySelector('span')?.remove();
+panel.querySelector('details')?.remove();
+panel.querySelector('[role="status"]').style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
 document.body.appendChild(panel);
 const audio = new Audio(window.__XMAS_GIFT__?.music||new URL('./background-music.mp3', import.meta.url).href);
 audio.loop = true; audio.volume = 0.3; audio.preload = 'auto';

@@ -19,17 +19,17 @@ export const CLASSES = [
   { key: "none",  name: "无 / 其他", short: "无",   color: "#8b8b8b" },
   { key: "fist",  name: "握拳",       short: "拳",   color: "#a83345" },
   { key: "open",  name: "张开",       short: "张",   color: "#d9b370" },
-  { key: "pinch", name: "捏合",       short: "捏",   color: "#7ec8a0" },
+  { key: "scissors", name: "剪刀手暂停", short: "剪", color: "#7ec8a0" },
   { key: "point", name: "食指",       short: "指",   color: "#8fb8e8" },
-  { key: "ok",    name: "OK",         short: "OK",   color: "#f0cf7a" },
+  { key: "ok",    name: "点赞祝福",   short: "赞",   color: "#f0cf7a" },
 ];
 const CLASS_KEYS = CLASSES.map(c => c.key);
 const KEY_INDEX = Object.fromEntries(CLASS_KEYS.map((k, i) => [k, i]));
 
 /* --------------------- 存储键 --------------------- */
-const LS_DATA = "xmas_gesture_dataset_v1";
-const LS_NN = "xmas_gesture_nn_v1";
-const LS_CFG = "xmas_gesture_cfg_v1";
+const LS_DATA = "xmas_gesture_dataset_v2";
+const LS_NN = "xmas_gesture_nn_v2";
+const LS_CFG = "xmas_gesture_cfg_v2";
 const FEAT_DIM = 52;
 
 /* --------------------- 数学工具 --------------------- */
@@ -120,12 +120,13 @@ export const dataset = {
   },
   get size() { return this.samples.length; },
   toJSON() {
-    return JSON.stringify({ version: 1, featureDim: FEAT_DIM, classes: CLASS_KEYS, samples: this.samples }, null, 2);
+    return JSON.stringify({ version: 2, featureDim: FEAT_DIM, classes: CLASS_KEYS, samples: this.samples }, null, 2);
   },
   importJSON(text) {
     try {
       const obj = JSON.parse(text);
       const arr = Array.isArray(obj) ? obj : obj.samples;
+      if(obj.version!==2||!Array.isArray(obj.classes)||!obj.classes.includes('scissors'))throw new Error('请导入新版训练数据；旧版 OK、捏合样本不能用于新手势');
       if (!Array.isArray(arr)) throw new Error("格式不对");
       let n = 0;
       for (const s of arr) {
@@ -306,7 +307,7 @@ function loadNN() {
 /* ============================================================
    五、配置 + 统一预测入口
    ============================================================ */
-export const config = { engine: "knn", takeover: false, captureLabel: "point", continuous: false, showPanel: true, previewMode: false };
+export const config = { engine: "knn", takeover: false, captureLabel: "point", continuous: false, showPanel: false, previewMode: false };
 function loadCfg() {
   try { Object.assign(config, JSON.parse(localStorage.getItem(LS_CFG) || "{}")); } catch (e) {}
 }
@@ -364,6 +365,7 @@ export function getLastFeatures() { return lastFeatures; }
    六、ML 接管：用预测覆盖规则判定（只覆盖离散姿态，旋转/缩放仍用规则）
    ============================================================ */
 export function applyTakeover() {
+  gesture.mlActive=false;
   // 未接管：不写任何手势状态，且清掉保持与边沿，退出后干净重来
   // 注意：纯预览模式只收起面板，不暂停接管——否则树会退回规则判定，「效果」就不对了
   if (!config.takeover) {
@@ -392,7 +394,9 @@ export function applyTakeover() {
     return;
   }
 
-  gesture.pinch = L === "pinch";
+  gesture.mlActive=true;
+  gesture.mlControlLabel=L;
+  gesture.pinch = false;
   gesture.point = L === "point";
   gesture.ok = L === "ok";
   // 握拳 / 张开 → 覆盖 openness，驱动聚合 / 散开
@@ -402,7 +406,7 @@ export function applyTakeover() {
     : gesture.pinch ? "pinch" : L === "fist" ? "fist" : L === "open" ? "open" : gesture.mode;
   // ML 识别到 OK 的上升沿 → 递增 okPulse，复用现有文案触发链
   const mlOkNow = L === "ok";
-  if (mlOkNow && !mlOkPrev) gesture.okPulse++;
+  // 祝福脉冲统一由 app.js 的点赞保持器触发。
   mlOkPrev = mlOkNow;
 }
 
@@ -423,6 +427,9 @@ function syncPreviewBtn() {
 export function initTrainer() {
   if (ui) return ui;
   dataset.load(); loadNN(); loadCfg();
+  // 每次打开网站都先隐藏，面板仅由入口按钮主动打开。
+  config.showPanel=false;
+  config.continuous=false;
 
   const wrap = document.createElement("div");
   wrap.className = "trainer";
@@ -459,7 +466,7 @@ export function initTrainer() {
         <button class="trainer__btn" id="trainer-train">训练模型</button>
       </div>
       <div class="trainer__tools">
-        <label class="trainer__switch"><input type="checkbox" id="trainer-takeover"><span></span>ML 接管圣诞树</label>
+        <label class="trainer__switch"><input type="checkbox" id="trainer-takeover"><span></span>训练结果控制手势</label>
         <select class="trainer__select" id="trainer-engine">
           <option value="knn">k-NN 即时</option>
           <option value="nn">神经网络</option>
@@ -474,7 +481,7 @@ export function initTrainer() {
         <button class="trainer__btn" id="trainer-reset" title="快捷键 R">↺ 重置识别</button>
         <button class="trainer__btn" id="trainer-preview" title="快捷键 P">◉ 纯预览</button>
       </div>
-      <div class="trainer__status" id="trainer-status">按数字键 1–6 快速采集当前姿势</div>
+      <div class="trainer__status" id="trainer-status"></div>
       <input type="file" id="trainer-file" accept="application/json,.json" hidden>
     </div>`;
   (document.getElementById("experience") || document.body).appendChild(wrap);
@@ -672,7 +679,7 @@ export function updateTrainer(nowT) {
   }
   // 低置信度时给出引导（不覆盖用户刚点的采集提示，1.2s 后再说）
   if (!config.continuous && pred.confidence < 0.62 && nowT - lastStatusAt > 1200) {
-    setStatus("拿不准？摆好姿势按对应数字键 1–6 教它一次");
+    setStatus("");
     lastStatusAt = nowT;
   }
 }
